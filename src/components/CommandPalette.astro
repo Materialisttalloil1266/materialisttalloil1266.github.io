@@ -1,0 +1,336 @@
+---
+/**
+ * Command palette: si apre con Ctrl+K / ⌘K o con il pulsante "Cerca" nell'header.
+ * Le voci sono generate dai dati del sito (sezioni, contatti, progetti, lingue),
+ * quindi si aggiornano da sole quando modifichi src/data/ o src/config.ts.
+ */
+import { site } from '../config';
+import { profile, socials } from '../data/profile';
+import { projects } from '../data/projects';
+import { getLang, languages, langs, localizePath, t } from '../i18n';
+import { useTranslations } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+type Action = 'go' | 'open' | 'theme' | 'lang' | 'copy';
+interface Item {
+  label: string;
+  icon: string;
+  action: Action;
+  value?: string;
+  hint?: string;
+  keywords?: string;
+}
+
+const lang = getLang(Astro.url);
+const tr = useTranslations(lang);
+const home = localizePath('/', lang);
+
+const sectionIcons: Record<string, string> = {
+  about: 'user',
+  education: 'graduation-cap',
+  skills: 'code',
+  projects: 'folder-git-2',
+  interests: 'heart',
+  contact: 'mail',
+};
+
+const nav: Item[] = [
+  { label: tr('palette.top'), icon: 'arrow-up', action: 'go', value: `${home}#top`, keywords: 'home top' },
+  ...site.sections.map((s) => ({
+    label: t(s.label, lang),
+    icon: sectionIcons[s.id] ?? 'hash',
+    action: 'go' as const,
+    value: `${home}#${s.id}`,
+    // Permette di cercare una sezione anche con il nome nelle altre lingue
+    keywords: [s.id, ...langs.map((l) => t(s.label, l))].join(' '),
+  })),
+];
+
+const email = socials.find((s) => s.href.startsWith('mailto:'));
+const cv = t(profile.cv, lang);
+
+const actions: Item[] = [
+  ...(site.showThemeToggle
+    ? [{ label: tr('palette.theme'), icon: 'sun-moon', action: 'theme' as const, keywords: 'dark light tema theme' }]
+    : []),
+  ...langs
+    .filter((l) => l !== lang)
+    .map((l) => ({
+      label: `${tr('palette.switchLang')} ${languages[l].label}`,
+      icon: 'languages',
+      action: 'lang' as const,
+      value: localizePath('/', l),
+      hint: languages[l].short,
+      keywords: 'lingua language',
+    })),
+  ...(email
+    ? [{ label: tr('palette.copyEmail'), icon: 'copy', action: 'copy' as const, value: email.handle, hint: email.handle, keywords: 'email mail' }]
+    : []),
+  ...(cv ? [{ label: tr('hero.cv'), icon: 'download', action: 'open' as const, value: cv, keywords: 'cv curriculum resume' }] : []),
+];
+
+const links: Item[] = [
+  ...socials
+    .filter((s) => !s.href.startsWith('mailto:'))
+    .map((s) => ({ label: t(s.label, lang), icon: s.icon, action: 'open' as const, value: s.href, hint: s.handle })),
+  ...projects
+    .filter((p) => p.repo)
+    .map((p) => ({
+      label: t(p.title, lang),
+      icon: 'folder-git-2',
+      action: 'open' as const,
+      value: p.repo,
+      hint: tr('projects.source'),
+      keywords: p.tags.join(' '),
+    })),
+];
+
+const groups = [
+  { title: tr('palette.groupNav'), items: nav },
+  { title: tr('palette.groupActions'), items: actions },
+  { title: tr('palette.groupLinks'), items: links },
+].filter((g) => g.items.length > 0);
+
+let n = 0;
+---
+
+<dialog
+  id="cmdk"
+  aria-label={tr('palette.open')}
+  class="cmdk m-0 mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-xl border border-line bg-surface p-0 text-fg shadow-2xl shadow-black/40"
+>
+  <div class="flex items-center gap-3 border-b border-line px-4">
+    <Icon name="search" size={18} class="shrink-0 text-subtle" />
+    <input
+      id="cmdk-input"
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="cmdk-list"
+      aria-autocomplete="list"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder={tr('palette.placeholder')}
+      class="h-14 w-full bg-transparent text-[15px] text-fg outline-none placeholder:text-subtle"
+    />
+    <kbd class="hidden shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-subtle sm:block">Esc</kbd>
+  </div>
+
+  <div
+    id="cmdk-list"
+    role="listbox"
+    class="max-h-[min(60vh,26rem)] overflow-y-auto overscroll-contain p-2 [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
+  >
+    {
+      groups.map((g) => (
+        <div role="group" aria-label={g.title} data-cmdk-group class="mb-1 last:mb-0">
+          <p class="px-3 pt-2 pb-1.5 font-mono text-[11px] tracking-wider text-subtle uppercase">{g.title}</p>
+          {g.items.map((item) => (
+            <div
+              id={`cmdk-opt-${n++}`}
+              role="option"
+              aria-selected="false"
+              data-action={item.action}
+              data-value={item.value}
+              data-search={`${item.label} ${item.hint ?? ''} ${item.keywords ?? ''}`}
+              class="cmdk-option flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted"
+            >
+              <span class="cmdk-icon grid size-8 shrink-0 place-items-center rounded-md border border-line bg-bg text-subtle">
+                <Icon name={item.icon} size={16} />
+              </span>
+              <span class="min-w-0 flex-1 truncate">{item.label}</span>
+              {item.hint && (
+                <span data-hint class="max-w-[45%] shrink-0 truncate font-mono text-xs text-subtle">
+                  {item.hint}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      ))
+    }
+    <p id="cmdk-empty" hidden class="px-3 py-10 text-center text-sm text-subtle">
+      {tr('palette.empty')} “<span id="cmdk-query"></span>”
+    </p>
+  </div>
+
+  <div class="hidden items-center gap-4 border-t border-line px-4 py-2.5 font-mono text-[11px] text-subtle sm:flex">
+    <span><kbd class="cmdk-kbd">↑</kbd> <kbd class="cmdk-kbd">↓</kbd> {tr('palette.hintNavigate')}</span>
+    <span><kbd class="cmdk-kbd">↵</kbd> {tr('palette.hintSelect')}</span>
+    <span><kbd class="cmdk-kbd">esc</kbd> {tr('palette.hintClose')}</span>
+  </div>
+
+  <template id="cmdk-copied">{tr('palette.copied')}</template>
+</dialog>
+
+<style>
+  .cmdk::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+  .cmdk[open] {
+    animation: cmdk-in 0.12s ease-out;
+  }
+  @keyframes cmdk-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cmdk[open] {
+      animation: none;
+    }
+  }
+  .cmdk-option[aria-selected='true'] {
+    background: var(--surface-2);
+    color: var(--fg);
+  }
+  .cmdk-option[aria-selected='true'] .cmdk-icon {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  }
+  .cmdk-kbd {
+    display: inline-block;
+    min-width: 1.25rem;
+    padding: 0 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.25rem;
+    text-align: center;
+  }
+</style>
+
+<script>
+  import { toggleTheme } from '../lib/theme';
+  import { scrollToHref } from '../lib/scroll';
+
+  const dialog = document.getElementById('cmdk') as HTMLDialogElement | null;
+  const input = document.getElementById('cmdk-input') as HTMLInputElement | null;
+
+  if (dialog && input) {
+    const options = [...dialog.querySelectorAll<HTMLElement>('[role="option"]')];
+    const groups = [...dialog.querySelectorAll<HTMLElement>('[data-cmdk-group]')];
+    const empty = document.getElementById('cmdk-empty')!;
+    const queryEl = document.getElementById('cmdk-query')!;
+    const copiedText = (document.getElementById('cmdk-copied') as HTMLTemplateElement).innerHTML;
+    let visible: HTMLElement[] = options;
+    let active = 0;
+
+    const normalize = (s: string) =>
+      s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    options.forEach((o) => (o.dataset.search = normalize(o.dataset.search ?? '')));
+
+    const setActive = (index: number) => {
+      if (!visible.length) {
+        input.removeAttribute('aria-activedescendant');
+        return;
+      }
+      active = (index + visible.length) % visible.length;
+      options.forEach((o) => o.setAttribute('aria-selected', 'false'));
+      const el = visible[active];
+      el.setAttribute('aria-selected', 'true');
+      el.scrollIntoView({ block: 'nearest' });
+      input.setAttribute('aria-activedescendant', el.id);
+    };
+
+    const filter = () => {
+      const words = normalize(input.value).split(/\s+/).filter(Boolean);
+      visible = options.filter((o) => {
+        const match = words.every((w) => o.dataset.search!.includes(w));
+        o.hidden = !match;
+        return match;
+      });
+      groups.forEach((g) => (g.hidden = !g.querySelector('[role="option"]:not([hidden])')));
+      empty.hidden = visible.length > 0;
+      queryEl.textContent = input.value;
+      setActive(0);
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      input.value = '';
+      filter();
+      dialog.showModal();
+      input.focus();
+    };
+    const close = () => dialog.close();
+
+    const run = (el: HTMLElement) => {
+      const value = el.dataset.value ?? '';
+      switch (el.dataset.action) {
+        case 'go':
+          close();
+          if (!scrollToHref(value)) location.assign(value);
+          break;
+        case 'open':
+          close();
+          window.open(value, '_blank', 'noopener');
+          break;
+        case 'theme':
+          toggleTheme();
+          close();
+          break;
+        case 'lang':
+          location.assign(value + location.hash);
+          break;
+        case 'copy': {
+          const hint = el.querySelector<HTMLElement>('[data-hint]');
+          navigator.clipboard?.writeText(value).then(() => {
+            if (hint) hint.textContent = copiedText;
+            setTimeout(() => {
+              close();
+              if (hint) hint.textContent = value;
+            }, 700);
+          });
+          break;
+        }
+      }
+    };
+
+    // Apertura: scorciatoia da tastiera o pulsanti con [data-cmdk-open]
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        dialog.open ? close() : open();
+      }
+    });
+    document.querySelectorAll('[data-cmdk-open]').forEach((b) => b.addEventListener('click', open));
+
+    // Mostra ⌘K invece di Ctrl K su Mac
+    if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+      document.querySelectorAll('[data-cmdk-kbd]').forEach((k) => (k.textContent = '⌘K'));
+    }
+
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActive(active + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive(active - 1);
+      } else if (e.key === 'Home' && !input.value) {
+        e.preventDefault();
+        setActive(0);
+      } else if (e.key === 'End' && !input.value) {
+        e.preventDefault();
+        setActive(visible.length - 1);
+      } else if (e.key === 'Enter' && visible[active]) {
+        e.preventDefault();
+        run(visible[active]);
+      }
+    });
+
+    options.forEach((o) => {
+      o.addEventListener('mousemove', () => {
+        const i = visible.indexOf(o);
+        if (i !== active) setActive(i);
+      });
+      o.addEventListener('click', () => run(o));
+    });
+
+    // Clic fuori dal pannello (sullo sfondo) chiude la palette
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) close();
+    });
+  }
+</script>

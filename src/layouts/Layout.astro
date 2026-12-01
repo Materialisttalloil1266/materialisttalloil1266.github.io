@@ -5,6 +5,7 @@ import '../styles/global.css';
 import { site } from '../config';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
 import { defaultLang, getLang, languages, langs, localizePath, t } from '../i18n';
 import { useTranslations } from '../i18n/ui';
 
@@ -87,8 +88,18 @@ const ogImage = abs(localizePath('/og.png', lang));
       <slot />
     </main>
     <Footer />
+    {site.showCommandPalette && <CommandPalette />}
 
     <script>
+      import { scrollToHref } from '../lib/scroll';
+
+      // Link interni (#sezione): scorrimento rapido invece di quello nativo
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = (e.target as Element).closest?.('a[href*="#"]') as HTMLAnchorElement | null;
+        if (a && !a.target && scrollToHref(a.href)) e.preventDefault();
+      });
+
       // Fa comparire con un'animazione gli elementi .reveal quando entrano nello schermo
       const els = document.querySelectorAll('.reveal');
       if (!('IntersectionObserver' in window)) {

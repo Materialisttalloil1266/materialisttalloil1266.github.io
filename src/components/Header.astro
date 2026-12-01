@@ -53,6 +53,24 @@ const otherLangs = langs.filter((l) => l !== lang);
       }
 
       {
+        site.showCommandPalette && (
+          <button
+            type="button"
+            data-cmdk-open
+            aria-label={tr('palette.open')}
+            aria-keyshortcuts="Control+K Meta+K"
+            class="grid size-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-fg lg:flex lg:h-9 lg:w-auto lg:gap-2 lg:border lg:border-line lg:pr-1.5 lg:pl-2.5 lg:text-xs"
+          >
+            <Icon name="search" size={16} />
+            <span class="hidden lg:inline">{tr('palette.button')}</span>
+            <kbd data-cmdk-kbd class="hidden rounded border border-line bg-bg px-1.5 py-0.5 font-mono text-[10px] text-subtle lg:inline">
+              Ctrl K
+            </kbd>
+          </button>
+        )
+      }
+
+      {
         site.showThemeToggle && (
           <button
             id="theme-toggle"
@@ -107,19 +125,14 @@ const otherLangs = langs.filter((l) => l !== lang);
 </style>
 
 <script>
+  import { toggleTheme } from '../lib/theme';
+
   const header = document.getElementById('site-header');
   const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    const root = document.documentElement;
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try {
-      localStorage.setItem('theme', next);
-    } catch {}
-  });
+  document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
 
   // Cambiando lingua resta nella stessa sezione (es. /#projects → /en/#projects)
   document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) => {

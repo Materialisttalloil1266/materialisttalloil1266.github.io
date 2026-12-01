@@ -26,6 +26,8 @@ export const site = {
   defaultTheme: 'dark' as 'dark' | 'light',
   /** Mostra il pulsante per cambiare tema chiaro/scuro */
   showThemeToggle: true,
+  /** Command palette (Ctrl+K / ⌘K) per navigare e lanciare azioni rapide */
+  showCommandPalette: true,
 
   /**
    * Sezioni della pagina, nell'ordine in cui compaiono.
