@@ -4,6 +4,7 @@ import { site } from '../config';
 import Icon from './Icon.astro';
 import { Image } from 'astro:assets';
 import { getAsset } from '../lib/assets';
+import { encodeEmail } from '../lib/email';
 import { getLang, t } from '../i18n';
 import { useTranslations } from '../i18n/ui';
 
@@ -93,8 +94,9 @@ const hasContact = site.sections.some((s) => s.id === 'contact');
           socials.map((s) => (
             <li>
               <a
-                href={s.href}
-                target={s.href.startsWith('http') ? '_blank' : undefined}
+                href={s.email ? '#contact' : s.href}
+                data-email={s.email && encodeEmail(s.email)}
+                target={s.href?.startsWith('http') ? '_blank' : undefined}
                 rel="noopener noreferrer"
                 aria-label={t(s.label, lang)}
                 title={t(s.label, lang)}

@@ -8,6 +8,7 @@
  *  (in kebab-case, es. "graduation-cap") oppure "github" / "linkedin".
  */
 import type { Localized } from '../i18n';
+import type { EmailParts } from '../lib/email';
 
 export const profile = {
   firstName: 'Lorenzo',
@@ -70,12 +71,24 @@ export const contactIntro: Localized = {
   en: 'Whether it’s an opportunity, a collaboration or just a chat, feel free to reach out: I’ll get back to you as soon as I can.',
 };
 
+export interface Social {
+  label: Localized;
+  icon: string;
+  /** Testo mostrato (es. "@utente") e link: obbligatori tranne che per l'email */
+  handle?: string;
+  href?: string;
+  /**
+   * Indirizzo email diviso in nome e dominio: così non compare "in chiaro"
+   * né nel codice pubblico su GitHub né nel sito (protezione dai bot di spam).
+   */
+  email?: EmailParts;
+}
+
 /** Contatti e social. L'ordine qui è l'ordine sul sito. */
-export const socials: { label: Localized; handle: string; href: string; icon: string }[] = [
+export const socials: Social[] = [
   {
     label: 'Email',
-    handle: 'lorenzodigiand@gmail.com',
-    href: 'mailto:lorenzodigiand@gmail.com',
+    email: { user: 'lorenzodigiand', domain: 'gmail.com' },
     icon: 'mail',
   },
   {

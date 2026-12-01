@@ -10,6 +10,7 @@ import { projects } from '../data/projects';
 import { getLang, languages, langs, localizePath, t } from '../i18n';
 import { useTranslations } from '../i18n/ui';
 import Icon from './Icon.astro';
+import { encodeEmail, maskEmail } from '../lib/email';
 
 type Action = 'go' | 'open' | 'theme' | 'lang' | 'copy';
 interface Item {
@@ -19,6 +20,8 @@ interface Item {
   value?: string;
   hint?: string;
   keywords?: string;
+  /** Email codificata: valore e suggerimento vengono ricomposti nel browser */
+  email?: string;
 }
 
 const lang = getLang(Astro.url);
@@ -46,7 +49,7 @@ const nav: Item[] = [
   })),
 ];
 
-const email = socials.find((s) => s.href.startsWith('mailto:'));
+const email = socials.find((s) => s.email)?.email;
 const cv = t(profile.cv, lang);
 
 const actions: Item[] = [
@@ -64,14 +67,14 @@ const actions: Item[] = [
       keywords: 'lingua language',
     })),
   ...(email
-    ? [{ label: tr('palette.copyEmail'), icon: 'copy', action: 'copy' as const, value: email.handle, hint: email.handle, keywords: 'email mail' }]
+    ? [{ label: tr('palette.copyEmail'), icon: 'copy', action: 'copy' as const, email: encodeEmail(email), hint: maskEmail(email), keywords: 'email mail' }]
     : []),
   ...(cv ? [{ label: tr('hero.cv'), icon: 'download', action: 'open' as const, value: cv, keywords: 'cv curriculum resume' }] : []),
 ];
 
 const links: Item[] = [
   ...socials
-    .filter((s) => !s.href.startsWith('mailto:'))
+    .filter((s) => !s.email && s.href)
     .map((s) => ({ label: t(s.label, lang), icon: s.icon, action: 'open' as const, value: s.href, hint: s.handle })),
   ...projects
     .filter((p) => p.repo)
@@ -132,6 +135,7 @@ let n = 0;
               aria-selected="false"
               data-action={item.action}
               data-value={item.value}
+              data-email={item.email}
               data-search={`${item.label} ${item.hint ?? ''} ${item.keywords ?? ''}`}
               class="cmdk-option flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted"
             >
@@ -140,7 +144,7 @@ let n = 0;
               </span>
               <span class="min-w-0 flex-1 truncate">{item.label}</span>
               {item.hint && (
-                <span data-hint class="max-w-[45%] shrink-0 truncate font-mono text-xs text-subtle">
+                <span data-hint data-email-text={item.email ? '' : undefined} class="max-w-[45%] shrink-0 truncate font-mono text-xs text-subtle">
                   {item.hint}
                 </span>
               )}

@@ -30,6 +30,7 @@ Non serve toccare i componenti per aggiornare il sito:
 - **Icone**: qualsiasi nome da [lucide.dev/icons](https://lucide.dev/icons) in kebab-case, più `github` e `linkedin`.
 - **Foto**: mettila in `src/assets/` e scrivi il nome del file nel campo `avatar` di `profile.ts`. Viene convertita in WebP e ridimensionata automaticamente.
 - **CV**: metti il PDF in `public/` (es. `public/cv.pdf`) e scrivi `'/cv.pdf'` nel campo `cv` di `profile.ts`.
+- **Email**: in `profile.ts` si scrive divisa in `{ user, domain }`. Nel sito pubblicato non compare mai in chiaro (protezione dai bot di spam) e viene ricomposta nel browser dei visitatori.
 - **Command palette** (Ctrl+K / ⌘K): le voci si generano da sezioni, contatti, progetti e lingue. Si disattiva con `showCommandPalette: false` in `src/config.ts`.
 - **Anteprima social** (`/og.png`, `/en/og.png`): generata a ogni build da `profile.ts` e dai colori di `theme.css`, non va modificata a mano.
 

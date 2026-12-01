@@ -1,6 +1,7 @@
 ---
 import { contactIntro, socials } from '../../data/profile';
 import Icon from '../Icon.astro';
+import { encodeEmail, maskEmail } from '../../lib/email';
 import { getLang, t } from '../../i18n';
 
 const lang = getLang(Astro.url);
@@ -14,8 +15,9 @@ const lang = getLang(Astro.url);
       socials.map((s) => (
         <li>
           <a
-            href={s.href}
-            target={s.href.startsWith('http') ? '_blank' : undefined}
+            href={s.email ? '#contact' : s.href}
+            data-email={s.email && encodeEmail(s.email)}
+            target={s.href?.startsWith('http') ? '_blank' : undefined}
             rel="noopener noreferrer"
             class="group flex items-center gap-3 rounded-xl border border-line bg-bg p-4 transition-colors hover:border-accent/50"
           >
@@ -24,7 +26,9 @@ const lang = getLang(Astro.url);
             </span>
             <span class="min-w-0 flex-1">
               <span class="block text-sm font-medium text-fg">{t(s.label, lang)}</span>
-              <span class="block truncate text-sm text-muted">{s.handle}</span>
+              <span class="block truncate text-sm text-muted" data-email-text={s.email ? '' : undefined}>
+                {s.email ? maskEmail(s.email) : s.handle}
+              </span>
             </span>
             <Icon
               name="arrow-up-right"

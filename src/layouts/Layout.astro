@@ -92,6 +92,10 @@ const ogImage = abs(localizePath('/og.png', lang));
 
     <script>
       import { scrollToHref } from '../lib/scroll';
+      import { revealEmails } from '../lib/email';
+
+      // Ricompone gli indirizzi email nascosti ai bot (vedi src/lib/email.ts)
+      revealEmails();
 
       // Link interni (#sezione): scorrimento rapido invece di quello nativo
       document.addEventListener('click', (e) => {
