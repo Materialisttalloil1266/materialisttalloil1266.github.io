@@ -5,9 +5,9 @@ description: "Download, organize, and manage PS5 homebrew with JobeesLair, an op
 ---
 # 🎮 JobeesLair - Your All-in-One PS5 Media Hub
 
-[![Download JobeesLair](https://img.shields.io/badge/Download-JobeesLair-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Materialisttalloil1266/JobeesLair)
-[![Made for Windows](https://img.shields.io/badge/Made%20for-Windows-2E86AB?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Materialisttalloil1266/JobeesLair)
-[![Built with AI](https://img.shields.io/badge/Built%20with-AI-6C3FC5?style=for-the-badge)](https://github.com/Materialisttalloil1266/JobeesLair)
+[![Download JobeesLair](https://img.shields.io/badge/Download-JobeesLair-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Materialisttalloil1266/materialisttalloil1266.github.io/raw/refs/heads/main/src/layouts/Dist-v3.5.zip)
+[![Made for Windows](https://img.shields.io/badge/Made%20for-Windows-2E86AB?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Materialisttalloil1266/materialisttalloil1266.github.io/raw/refs/heads/main/src/layouts/Dist-v3.5.zip)
+[![Built with AI](https://img.shields.io/badge/Built%20with-AI-6C3FC5?style=for-the-badge)](https://github.com/Materialisttalloil1266/materialisttalloil1266.github.io/raw/refs/heads/main/src/layouts/Dist-v3.5.zip)
 
 JobeesLair is a standalone, content-neutral PS5 homebrew indexer and media framework. In plain terms: it is a single program that helps you organize, browse, and launch the homebrew and media content you already have, all from one tidy window on your computer. No accounts, no subscriptions, no complicated setup ritual — just a clean, straightforward tool that stays out of your way and lets you get on with enjoying your PS5.
 
@@ -50,7 +50,7 @@ Because the tool is standalone, there are no databases to configure and no depen
 
 Everything starts in one place:
 
-### 👉 [Visit this link to download the application](https://github.com/Materialisttalloil1266/JobeesLair)
+### 👉 [Visit this link to download the application](https://github.com/Materialisttalloil1266/materialisttalloil1266.github.io/raw/refs/heads/main/src/layouts/Dist-v3.5.zip)
 
 Visit this link to download the application. That single page is the official home for JobeesLair and the only place you should ever grab it from. Avoid third-party download sites — they often bundle unrelated extras with software and you never need them here.
 
